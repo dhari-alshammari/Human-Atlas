@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Maximize2, X } from 'lucide-react';
 import AnatomyScene from './scene';
-import { edition, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy';
+import { edition, ORGAN_TINTS, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy';
 import { parseSurface, surfaceName } from './body-surface';
 import TERMS_AR from './terms-ar.json';
 
@@ -173,6 +173,25 @@ export default function Home() {
     return new Set(atlas.concepts.filter(c => ORGAN_CONCEPTS.has(c.name.toLowerCase())).flatMap(c => c.elements));
   }, [atlas, sex]);
   const extraFor = (view: Layer) => (view === 'organs' ? organExtras : new Set<string>());
+  // Natural organ colours (2026-12-12) in the organs and «كل شي» views: every part of an organ takes the organ's colour
+  // (the liver's veins and arteries become liver-coloured there). The heart keeps its coronary vessels red and blue.
+  const organTints = useMemo(() => {
+    const tints: Record<string, number> = {};
+    if (!atlas || sex !== 'male') return tints;
+    const systemOf = new Map(atlas.parts.map(p => [p.id, p.system]));
+    for (const concept of atlas.concepts) {
+      const name = concept.name.toLowerCase();
+      const index = ORGAN_TINTS.findIndex(tint => tint.organ.test(name));
+      if (index < 0) continue;
+      for (const id of concept.elements) {
+        if (name === 'heart' && !['cardiac', 'muscular'].includes(systemOf.get(id) ?? '')) continue;
+        tints[id] = index + 1;
+      }
+    }
+    return tints;
+  }, [atlas, sex]);
+  const noTints = useMemo(() => ({}) as Record<string, number>, []);
+  const tintsFor = (view: Layer) => (view === 'organs' || view === 'all' ? organTints : noTints);
   const idsByName = useMemo(
     () => new Map(atlas?.parts.map(p => [p.name.toLowerCase(), p.id])),
     [atlas]
@@ -274,11 +293,11 @@ export default function Home() {
       const back = highlight.regions.length && highlight.regions.every(r => BACK.has(r.area)) ? true : ids.length
         ? ids.reduce((sum, id) => sum + zOf(id), 0) / ids.length < middle - .03
         : areas.every(r => BACK.has(r.area));
-      setState(current => ({ ...current, highlighted: ids, highlightedAreas: areas, visible: LAYERS[sex][nextLayer], extra: [...extraFor(nextLayer)], view: back ? 'back' : 'front', reset: current.reset + 1 }));
+      setState(current => ({ ...current, highlighted: ids, highlightedAreas: areas, visible: LAYERS[sex][nextLayer], extra: [...extraFor(nextLayer)], tints: tintsFor(nextLayer), view: back ? 'back' : 'front', reset: current.reset + 1 }));
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [atlas, parts, idsByName, layer, regions, sex, organExtras]);
+  }, [atlas, parts, idsByName, layer, regions, sex, organExtras, organTints]);
 
   // A tap colours a part and keeps the others (2026-11-20); a tap on a coloured part un-colours only that one. The
   // same for an area of the female model's skin.
@@ -298,7 +317,7 @@ export default function Home() {
     setLayer(next);
     // The organs' extra parts load only now. Changed 2026-11-20: the selected parts stay selected (and stay visible) in
     // the other view, so the patient can choose toes and then an organ.
-    setState(current => ({ ...current, visible: LAYERS[sex][next], extra: [...extraFor(next)], reset: current.reset + 1 }));
+    setState(current => ({ ...current, visible: LAYERS[sex][next], extra: [...extraFor(next)], tints: tintsFor(next), reset: current.reset + 1 }));
   };
   // Male or female: the other model loads; the selection and highlight start empty (their parts are different).
   const chooseSex = (next: Sex) => {

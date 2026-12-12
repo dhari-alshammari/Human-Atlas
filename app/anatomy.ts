@@ -56,7 +56,26 @@ export const edition = (sex:Sex) => EDITIONS.find(e=>e.sex===sex) ?? EDITIONS[0]
  * DEFAULT_VISIBLE for every body. They stay listed, so a reader can switch them on. */
 export const defaultVisible = (sex:Sex):SystemId[] => {const off=edition(sex).hidden;return DEFAULT_VISIBLE.filter(id=>!off.includes(id));};
 export type View = 'three-quarter'|'front'|'back'|'side';
-export interface SceneState {inspectorOpen?:boolean;explode:number;visible:SystemId[];selected:string[];highlighted?:string[];highlightedAreas?:{area:string;side:string}[];extra?:string[];isolate:boolean;view:View;rotate:boolean;reset:number}
+// Natural organ colours (owner request 2026-12-12: the liver was blue, because this source models it only by its veins,
+// arteries and bile ducts, each drawn in its system's colour). In the organs and «كل شي» views each organ's parts take the
+// organ's own colour; elsewhere the system colours stay (the vessels view keeps red arteries and blue veins).
+// `tints` maps a part id to a 1-based index in ORGAN_TINTS.
+export const ORGAN_TINTS:{organ:RegExp;color:string}[] = [
+ {organ:/^liver$/,color:'#8a3b2e'},
+ {organ:/^(?:left|right) lung$/,color:'#d99aa0'},
+ {organ:/^heart$/,color:'#9e3a35'},
+ {organ:/^spleen$/,color:'#6e2f3b'},
+ {organ:/^gallbladder$/,color:'#4f7a3a'},
+ {organ:/^pancreas$/,color:'#e2b58a'},
+ {organ:/^(?:esophagus|stomach|duodenum|small intestine|jejunum|ileum|large intestine|cecum|appendix|rectum)$/,color:'#d79d8c'},
+ {organ:/^(?:left|right) kidney$/,color:'#8c3d32'},
+ {organ:/^(?:left|right) ureter$|^urinary bladder$/,color:'#d8b08f'},
+ {organ:/^(?:left|right) adrenal gland$/,color:'#d4a24c'},
+ {organ:/^thymus$/,color:'#e0b9a4'},
+ {organ:/^brain$/,color:'#d9b8b0'},
+ {organ:/^tongue$/,color:'#c76b6b'},
+];
+export interface SceneState {inspectorOpen?:boolean;explode:number;visible:SystemId[];selected:string[];highlighted?:string[];highlightedAreas?:{area:string;side:string}[];extra?:string[];tints?:Record<string,number>;isolate:boolean;view:View;rotate:boolean;reset:number}
 export const DEFAULT_VISIBLE:SystemId[] = ['cardiac','sensory','skeletal','muscular','arterial','venous','nervous','brain','respiratory','digestive','urinary','lymphatic','endocrine','reproductive','connective'];
 export const EXPLANATIONS:Record<string,string> = {
  'heart':'A muscular pump in the chest. Its right side sends blood to the lungs; its left side sends blood through the systemic circulation.',
