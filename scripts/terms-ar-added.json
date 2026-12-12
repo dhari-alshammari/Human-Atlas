@@ -1,5 +1,5 @@
 {
-  "_note": "Arabic names of the pieces added on 2026-12-12 (Z-Anatomy nerves, facial and chewing muscles, thyroid; HuBMAP lung lobes). Key: the English name without its side. scripts/add-arabic-terms.mjs writes them into app/terms-ar.json, with «– الجهة اليمنى/اليسرى» for a piece with a side.",
+  "_note": "Arabic names of the pieces added on 2026-12-12 (Z-Anatomy nerves incl. the facial, trigeminal and vagus nerves, facial and chewing muscles, thyroid; HuBMAP lung lobes). Key: the English name without its side. scripts/add-arabic-terms.mjs writes them into app/terms-ar.json, with «– الجهة اليمنى/اليسرى» for a piece with a side.",
   "communicating branch of median nerve with ulnar nerve": "الفرع الواصل بين العصب المتوسط والعصب الزندي",
   "anterior branch of medial antebrachial cutaneous nerve": "الفرع الأمامي للعصب الجلدي الساعدي الإنسي",
   "anterior branch of obturator nerve": "الفرع الأمامي للعصب السدادي",
@@ -126,5 +126,20 @@
   "middle lobe of right lung": "الفص الأوسط للرئة اليمنى",
   "lower lobe of right lung": "الفص السفلي للرئة اليمنى",
   "upper lobe of left lung": "الفص العلوي للرئة اليسرى",
-  "lower lobe of left lung": "الفص السفلي للرئة اليسرى"
+  "lower lobe of left lung": "الفص السفلي للرئة اليسرى",
+  "facial nerve": "العصب الوجهي",
+  "chorda tympani": "حبل الطبل (فرع من العصب الوجهي)",
+  "trigeminal nerve": "العصب ثلاثي التوائم",
+  "sensory root of trigeminal nerve": "الجذر الحسي للعصب ثلاثي التوائم",
+  "motor root of trigeminal nerve": "الجذر الحركي للعصب ثلاثي التوائم",
+  "maxillary nerve": "العصب الفكي العلوي",
+  "meningeal branch of maxillary nerve": "الفرع السحائي للعصب الفكي العلوي",
+  "anterior division of mandibular nerve": "الشعبة الأمامية للعصب الفكي السفلي",
+  "posterior division of mandibular nerve": "الشعبة الخلفية للعصب الفكي السفلي",
+  "buccal nerve": "العصب الشدقي",
+  "lingual nerve": "العصب اللساني",
+  "inferior alveolar nerve": "العصب السنخي السفلي (عصب الأسنان السفلية)",
+  "mental nerve": "العصب الذقني",
+  "nerve to mylohyoid": "العصب الذاهب إلى العضلة اللامية الفكية",
+  "vagus nerve": "العصب المبهم"
 }

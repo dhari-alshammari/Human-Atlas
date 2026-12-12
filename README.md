@@ -170,7 +170,7 @@ Application code is released under the [MIT License](LICENSE).
 - **Human Reference Atlas**, HuBMAP, by Kristen Browne and Heidi Schlehlein, built on the Visible Human Project of the U.S. National Library of Medicine — the female body.
 - **Andreassen et al. (2023)**, University of Denver — the female lower-limb muscles.
 - **Human Reference Atlas**, HuBMAP, 3D Reference Organ Set for Male (CC BY 4.0) — the lung lobes of the male body.
-- **Z-Anatomy**, The libre 3D atlas of anatomy (CC BY-SA 4.0) — the male body's nerves of the limbs and trunk, facial and chewing muscles, and thyroid gland.
+- **Z-Anatomy**, The libre 3D atlas of anatomy (CC BY-SA 4.0) — the male body's facial, trigeminal and vagus nerves, nerves of the limbs and trunk, facial and chewing muscles, and thyroid gland.
 - **Wikidata** (CC0) — the Arabic anatomical vocabulary.
 
 Third-party dependencies retain their own licences.

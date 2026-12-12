@@ -3,7 +3,10 @@
  *
  * Source: Z-Anatomy, «The libre 3D atlas of anatomy», CC BY-SA 4.0 (github.com/Z-Anatomy/Models-of-human-anatomy),
  * itself built on BodyParts3D. Parts Z-Anatomy lists under other licences are not taken: no inner ear and no kidney
- * (both non-commercial), and no cranial nerves at all. Attribution: public/ATTRIBUTION.md.
+ * (both non-commercial). Cranial nerves (added later on 2026-12-12): the facial, trigeminal and vagus nerves and their
+ * branches only, never the hearing and balance nerves. Z-LICENSE: CC BY-SA 4.0 for what was shared before 2027 (this copy,
+ * commit bed2eb0, 2026-12-12), CC BY-NC-SA 4.0 from 2027, so never refresh from a later copy. Attribution:
+ * public/ATTRIBUTION.md.
  *
  * Placing: Z-Anatomy reshaped some bones a little (its tibia is 2 cm shorter), so one transform is not enough.
  * 1. One similarity transform (uniform scale, rotation, translation, never a reflection) from the 103 bones both
@@ -35,12 +38,12 @@ const fit = JSON.parse(fs.readFileSync(`${dir}/fit.json`, 'utf8'));
 const SPELLING = { Bucinator: 'Buccinator' };
 const englishName = (zName) => {
   const m = /^(.*)\.(l|r)$/.exec(zName);
-  let rest = (m ? m[1] : zName).replace(/ muscle$/, '').replace(/^\((.*)\)$/, '$1');
+  let rest = (m ? m[1] : zName).replace(/ muscle$/, '').replace(/^\((.*)\)$/, '$1').replace(/ \((?:[IVX]+)\)$/, '');
   rest = SPELLING[rest] ?? rest;
   if (!m) return rest;
   return `${m[2] === 'l' ? 'Left' : 'Right'} ${rest.charAt(0).toLowerCase()}${rest.slice(1)}`;
 };
-const SYSTEM = { nerve: 'peripheral', face: 'muscular', chewing: 'muscular', gland: 'endocrine' };
+const SYSTEM = { nerve: 'peripheral', cranial: 'peripheral', face: 'muscular', chewing: 'muscular', gland: 'endocrine' };
 
 // --- placing ------------------------------------------------------------------------------------------------------
 const global = (v) => fit.R.map((r, k) => fit.scale * (r[0] * v[0] + r[1] * v[1] + r[2] * v[2]) + fit.t[k]);
@@ -126,7 +129,7 @@ const encode = ({ part, positions, normals, indices }) => {
     i: MeshoptEncoder.encodeGltfBuffer(new Uint8Array(indices.buffer), indices.length, 4, 'TRIANGLES') };
 };
 // Each kind in files of its own, in the view that shows it: muscles (group 0), the thyroid (1), the nerves (2).
-const GROUP = { face: 0, chewing: 0, gland: 1, nerve: 2 };
+const GROUP = { face: 0, chewing: 0, gland: 1, nerve: 2, cranial: 2 };
 const TARGET = 1.6e6;
 const newChunks = [];
 let current = null;

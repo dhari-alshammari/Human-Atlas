@@ -90,7 +90,7 @@ Adaptations: only the bronchopulmonary segments are used (not the hilum), joined
 placed onto this body's own airway tree of the same lung with one uniform scale (0.96 right, 0.97 left) and a
 translation, so its shape is unchanged (`scripts/import-hra-male-lungs.mjs`).
 
-### Nerves of the limbs and trunk, facial and chewing muscles, thyroid gland: Z-Anatomy
+### Nerves of the head, limbs and trunk, facial and chewing muscles, thyroid gland: Z-Anatomy
 
 Z-Anatomy, *The libre 3D atlas of anatomy* (Gauthier Kervyn, Marcin Zielinski and contributors), CC BY-SA 4.0, itself
 derived from BodyParts3D.
@@ -100,13 +100,19 @@ derived from BodyParts3D.
 - Required credit: "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0" and
   "BodyParts3D - The Database Center for Life Science"
 
-Taken: 188 nerves of the arms, legs and trunk wall (brachial plexus; axillary, musculocutaneous, median, ulnar and radial
+Licence of this copy: Z-LICENSE (Z-Anatomy's licence document, read 2026-12-12) says "All the code and content shared
+by 'Z-Anatomy' is under CC-BY-SA 4.0 (Before 2027) or CC-BY-NC-SA 4.0 license (From 2027)". This copy was taken on
+2026-12-12, so it is CC BY-SA 4.0; a copy shared from 2027 is non-commercial and must not replace these pieces.
+Its reference models are credited too: "Cranial Nerves and Foramina" – University of Dundee, CAHID – CC BY 4.0. Its
+non-commercial references ("Anatomy of the Inner Ear", CC BY-NC-SA 4.0; "Kidney", CC BY-NC 4.0) are not used.
+
+Taken: 30 pieces of the facial, trigeminal (with its sensory and motor roots, the maxillary nerve, the mandibular
+divisions, and the lingual, buccal, inferior alveolar and mental nerves) and vagus nerves; 188 nerves of the arms, legs and trunk wall (brachial plexus; axillary, musculocutaneous, median, ulnar and radial
 nerves and their branches; femoral, obturator, sciatic, tibial, fibular, saphenous, sural, pudendal, gluteal,
 genitofemoral, ilio-inguinal, iliohypogastric and intercostal nerves and their branches), 42 facial muscles and the
 scalp aponeurosis, 12 muscles of chewing (masseter, temporalis, medial and lateral pterygoid), and the thyroid gland.
-Not taken: everything Z-Anatomy lists under another licence (the inner ear, CC BY-NC-SA 4.0, and the kidney,
-CC BY-NC 4.0, both non-commercial; the cranial nerves, which include work from the University of Dundee), the eye
-muscles (BodyParts3D has its own), and the tongue muscles.
+Not taken: the inner ear and the kidney (non-commercial), the hearing and balance nerves, the brainstem nuclei, the
+ophthalmic nerve and the eye muscles (BodyParts3D has its own), and the tongue muscles.
 
 Adaptations: curves converted to tubes with twice Z-Anatomy's base radius, close to the nerves' real width; one
 similarity transform from the 103 bones both bodies share (scale 1.003), then a smooth local correction from 721 points
@@ -115,4 +121,6 @@ simplified to the same 0.2% bound as the rest of the model; Arabic names added
 (`scripts/fit-z-anatomy.mjs`, `scripts/import-z-anatomy.mjs`, `scripts/terms-ar-added.json`).
 
 **These Z-Anatomy pieces, as adapted here, are licensed CC BY-SA 4.0** (ShareAlike): they may be copied and reused
-under the same licence. The rest of this model stays under its own licences above.
+under the same licence. Z-LICENSE's FAQ adds that an app made to show the model shares the modified model and the code
+of that app: this viewer's code is public under the MIT licence, with these files. The rest of this model stays under
+its own licences above.
