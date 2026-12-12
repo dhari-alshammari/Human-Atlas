@@ -31,7 +31,35 @@ const savedSex = (): Sex => {
 // source has (mainly the brain, the eyes and the face). «كل شي»: everything, the reproductive organs and skin too.
 type Layer = 'muscles' | 'bones' | 'organs' | 'vessels' | 'all';
 const LAYER_ORDER: Layer[] = ['muscles', 'bones', 'organs', 'vessels', 'all'];
-const LAYER_NAMES: Record<Layer, string> = { muscles: 'العضلات', bones: 'العظام', organs: 'الأعضاء الداخلية', vessels: 'الأوعية والأعصاب', all: 'كل شي' };
+// The app's language (owner request 2026-12-12): the names the patient sees follow the language chosen in the app (☰),
+// sent by the page around the model in the link (?lang=ar or ?lang=en) and in { type: 'HUMAN_ATLAS_LANGUAGE', language }.
+// The doctor always gets the English names (`name`), as before.
+type Lang = 'ar' | 'en';
+const langOf = (value: unknown): Lang | null => {
+  const text = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return text.startsWith('ar') ? 'ar' : text.startsWith('en') ? 'en' : null;
+};
+const startLang = (): Lang => {
+  try { return langOf(new URLSearchParams(location.search).get('lang')) ?? 'ar'; } catch { return 'ar'; }
+};
+const UI: Record<Lang, { layers: Record<Layer, string>; views: string; controls: string; flip: string; flipLabel: string; reset: string; resetLabel: string; clear: string; clearLabel: string; loading: string; male: string; female: string; sexLabel: string }> = {
+  ar: {
+    layers: { muscles: 'العضلات', bones: 'العظام', organs: 'الأعضاء الداخلية', vessels: 'الأوعية والأعصاب', all: 'كل شي' },
+    views: 'العرض', controls: 'التحكم', flip: 'لف', flipLabel: 'لف الجسم أمام أو خلف', reset: 'رجوع', resetLabel: 'رجوع للجسم كامل',
+    clear: 'إلغاء الكل', clearLabel: 'إلغاء كل الأجزاء المختارة', loading: 'جاري التحميل…', male: 'ذكر', female: 'أنثى', sexLabel: 'ذكر أو أنثى',
+  },
+  en: {
+    layers: { muscles: 'Muscles', bones: 'Bones', organs: 'Organs', vessels: 'Vessels & nerves', all: 'Everything' },
+    views: 'View', controls: 'Controls', flip: 'Turn', flipLabel: 'Turn the body front or back', reset: 'Reset', resetLabel: 'Back to the whole body',
+    clear: 'Clear all', clearLabel: 'Clear all selected parts', loading: 'Loading…', male: 'Male', female: 'Female', sexLabel: 'Male or female',
+  },
+};
+// The language message from the page around the model.
+const languageMessageOf = (data: unknown): Lang | null => {
+  if (!data || typeof data !== 'object') return null;
+  const message = data as { type?: unknown; language?: unknown; lang?: unknown };
+  return message.type === 'HUMAN_ATLAS_LANGUAGE' ? langOf(message.language ?? message.lang) : null;
+};
 const ALL_SYSTEMS: SystemId[] = ['muscular', 'skeletal', 'connective', 'sensory', 'cardiac', 'respiratory', 'digestive', 'urinary', 'endocrine', 'nervous', 'brain', 'lymphatic', 'arterial', 'venous', 'reproductive', 'integumentary'];
 const LAYERS: Record<Sex, Record<Layer, SystemId[]>> = {
   male: {
@@ -128,6 +156,8 @@ export default function Home() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [regions, setRegions] = useState<Record<Sex, Record<string, string>> | null>(null);
+  const [lang, setLang] = useState<Lang>(startLang);
+  const ui = UI[lang];
 
   // The patient's last choice of model is remembered on this device.
   useEffect(() => {
@@ -221,17 +251,23 @@ export default function Home() {
     if (part.system === 'nervous' && area === 'brain') return known ?? 'جزء من الدماغ';
     return `${kind ? `${kind} ${kind === 'جزء من' ? '' : 'في '}` : ''}${place}${sideAr(side)}`.replace(/\s+/g, ' ').trim();
   };
-  const sendSelection = (ids: string[], tapped?: string) => {
+  const sendSelection = (ids: string[], tapped?: string, language: Lang = lang) => {
     const chosen = ids.filter(id => nameOf(id));
+    const shown = (id: string) => (language === 'ar' ? arabicNameOf(id) || nameOf(id) : nameOf(id));
     window.parent.postMessage(
       {
         type: 'HUMAN_ATLAS_SELECTION',
         id: tapped ?? chosen.at(-1) ?? '',
+        // For the doctor: always the English names, as before.
         name: chosen.map(nameOf).join(SEPARATOR),
         names: chosen.map(nameOf),
-        // The same parts in simple Arabic for the chip above the chat box (2026-11-25); the doctor still gets `name`.
+        // The same parts in simple Arabic (2026-11-25).
         nameAr: chosen.map(arabicNameOf).join(SEPARATOR),
         namesAr: chosen.map(arabicNameOf),
+        // For the patient (2026-12-12): the names in the app's language, for the chip above the chat box.
+        displayName: chosen.map(shown).join(SEPARATOR),
+        displayNames: chosen.map(shown),
+        language,
         ids: chosen,
         count: chosen.length,
         sex,
@@ -239,6 +275,19 @@ export default function Home() {
       '*'
     );
   };
+
+  // The app's language changed (☰): the buttons and the names follow, and a selection is sent again so the chip above
+  // the chat box shows the names in the new language.
+  useEffect(() => {
+    const onLanguage = (event: MessageEvent) => {
+      const next = languageMessageOf(event.data);
+      if (!next || next === lang) return;
+      setLang(next);
+      if (state.selected.length) sendSelection(state.selected, undefined, next);
+    };
+    window.addEventListener('message', onLanguage);
+    return () => window.removeEventListener('message', onLanguage);
+  });
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -332,7 +381,7 @@ export default function Home() {
   const resetView = () => setState(current => ({ ...current, view: 'front', reset: current.reset + 1 }));
 
   return (
-    <main className="studio patient-atlas" dir="rtl">
+    <main className="studio patient-atlas" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       {atlas && (
         <AnatomyScene
           key={sex}
@@ -340,6 +389,7 @@ export default function Home() {
           sex={sex}
           state={{ ...state, inspectorOpen: false }}
           onSelect={choosePart}
+          labelOf={id => (lang === 'ar' ? arabicNameOf(id) || nameOf(id) : nameOf(id))}
           onProgress={setProgress}
           onError={setError}
         />
@@ -347,31 +397,31 @@ export default function Home() {
 
       <div className="atlas-bar">
         <div className="atlas-stack">
-          <div className="atlas-layers atlas-views" role="group" aria-label="العرض">
+          <div className="atlas-layers atlas-views" role="group" aria-label={ui.views}>
             {LAYER_ORDER.map(view => (
-              <button key={view} type="button" aria-pressed={layer === view} onClick={() => chooseLayer(view)}>{LAYER_NAMES[view]}</button>
+              <button key={view} type="button" aria-pressed={layer === view} onClick={() => chooseLayer(view)}>{ui.layers[view]}</button>
             ))}
           </div>
           {FEMALE_READY && (
-            <div className="atlas-layers atlas-sex" role="group" aria-label="ذكر أو أنثى">
-              <button type="button" aria-pressed={sex === 'male'} onClick={() => chooseSex('male')}>ذكر</button>
-              <button type="button" aria-pressed={sex === 'female'} onClick={() => chooseSex('female')}>أنثى</button>
+            <div className="atlas-layers atlas-sex" role="group" aria-label={ui.sexLabel}>
+              <button type="button" aria-pressed={sex === 'male'} onClick={() => chooseSex('male')}>{ui.male}</button>
+              <button type="button" aria-pressed={sex === 'female'} onClick={() => chooseSex('female')}>{ui.female}</button>
             </div>
           )}
         </div>
-        <div className="atlas-layers atlas-tools" role="group" aria-label="التحكم">
-          <button type="button" onClick={flip} aria-label="لف الجسم أمام أو خلف">
+        <div className="atlas-layers atlas-tools" role="group" aria-label={ui.controls}>
+          <button type="button" onClick={flip} aria-label={ui.flipLabel}>
             <RefreshCw size={16} aria-hidden="true" />
-            <span>لف</span>
+            <span>{ui.flip}</span>
           </button>
-          <button type="button" onClick={resetView} aria-label="رجوع للجسم كامل">
+          <button type="button" onClick={resetView} aria-label={ui.resetLabel}>
             <Maximize2 size={16} aria-hidden="true" />
-            <span>رجوع</span>
+            <span>{ui.reset}</span>
           </button>
           {(state.selected.length > 0 || (state.highlighted?.length ?? 0) > 0 || (state.highlightedAreas?.length ?? 0) > 0) && (
-            <button type="button" onClick={clearAll} aria-label="إلغاء كل الأجزاء المختارة">
+            <button type="button" onClick={clearAll} aria-label={ui.clearLabel}>
               <X size={16} aria-hidden="true" />
-              <span>إلغاء الكل</span>
+              <span>{ui.clear}</span>
             </button>
           )}
         </div>
@@ -380,7 +430,7 @@ export default function Home() {
       {(!atlas || progress < 100) && !error && (
         <div className="atlas-loading" role="status">
           <i aria-hidden="true" />
-          <span>جاري التحميل… {atlas ? `${progress}%` : ''}</span>
+          <span>{ui.loading} {atlas ? `${progress}%` : ''}</span>
         </div>
       )}
 
