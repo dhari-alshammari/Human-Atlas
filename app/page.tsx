@@ -60,13 +60,14 @@ const languageMessageOf = (data: unknown): Lang | null => {
   const message = data as { type?: unknown; language?: unknown; lang?: unknown };
   return message.type === 'HUMAN_ATLAS_LANGUAGE' ? langOf(message.language ?? message.lang) : null;
 };
-const ALL_SYSTEMS: SystemId[] = ['muscular', 'skeletal', 'connective', 'sensory', 'cardiac', 'respiratory', 'digestive', 'urinary', 'endocrine', 'nervous', 'brain', 'lymphatic', 'arterial', 'venous', 'reproductive', 'integumentary'];
+const ALL_SYSTEMS: SystemId[] = ['muscular', 'skeletal', 'connective', 'sensory', 'cardiac', 'respiratory', 'digestive', 'urinary', 'endocrine', 'nervous', 'peripheral', 'brain', 'lymphatic', 'arterial', 'venous', 'reproductive', 'integumentary'];
 const LAYERS: Record<Sex, Record<Layer, SystemId[]>> = {
   male: {
     muscles: ['muscular', 'skeletal', 'connective', 'sensory'],
     bones: ['skeletal', 'connective'],
     organs: ['cardiac', 'respiratory', 'digestive', 'urinary', 'endocrine', 'nervous', 'brain', 'lymphatic'],
-    vessels: ['arterial', 'venous', 'nervous', 'cardiac'],
+    // The nerves of the arms, legs and trunk (Z-Anatomy, 2026-12-12) show with the vessels.
+    vessels: ['arterial', 'venous', 'nervous', 'peripheral', 'cardiac'],
     all: ALL_SYSTEMS,
   },
   female: {
@@ -144,7 +145,7 @@ const SEPARATOR = ' | ';
 // its Arabic anatomical name when the model's dictionary has one («الرئة اليمنى»، «عظم الفخذ الأيسر»).
 const KIND_AR: Partial<Record<SystemId, string>> = {
   muscular: 'عضلة', 'donor-muscle': 'عضلة', skeletal: 'عظمة', borrowed: 'عظمة', connective: 'وتر أو رباط', arterial: 'شريان',
-  venous: 'وريد', nervous: 'عصب', sensory: 'جزء من', integumentary: 'الجلد',
+  venous: 'وريد', nervous: 'عصب', peripheral: 'عصب', sensory: 'جزء من', integumentary: 'الجلد',
 };
 const ORGAN_SYSTEMS = new Set<string>(['cardiac', 'respiratory', 'digestive', 'urinary', 'endocrine', 'lymphatic', 'brain', 'reproductive', 'pregnancy']);
 
@@ -245,7 +246,8 @@ export default function Home() {
     const area = regions?.[sex]?.[id];
     const place = area ? labels[area] : '';
     const side = sideOfName(part.name);
-    if (known && (ORGAN_SYSTEMS.has(part.system) || part.system === 'skeletal' || !place)) return known;
+    // The pieces added on 2026-12-12 (nerves, facial and chewing muscles, thyroid, lung lobes) have their own Arabic names.
+    if (known && (ORGAN_SYSTEMS.has(part.system) || part.system === 'skeletal' || part.source || !place)) return known;
     const kind = KIND_AR[part.system as SystemId];
     if (!place) return known ?? part.name;
     if (part.system === 'nervous' && area === 'brain') return known ?? 'جزء من الدماغ';

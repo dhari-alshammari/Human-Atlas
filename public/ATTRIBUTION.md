@@ -71,3 +71,48 @@ Adaptations: terms the join misses are composed from a base term it found, addin
 Standard Arabic medical references, including the Unified Medical Dictionary (WHO EMRO and Librairie du Liban), were consulted to check individual terms. No term list was extracted from them: they carry no open licence, and only the individual factual equivalences were used, not the compilation. Structures the vocabulary does not cover are shown in English rather than guessed at.
 
 Interface text, system descriptions, and the per-structure descriptions in Arabic were written for this project and carry the same licence as the rest of the source.
+
+## Additions to the male body (2026-12-12)
+
+BodyParts3D has no outer surface for the lungs, no muscles of the face or of chewing (except the platysma), no thyroid
+gland and no nerves of the limbs. These were added from two other open sources, fitted onto the BodyParts3D body.
+
+### Lung lobes: Human Reference Atlas (HuBMAP)
+
+Human Reference Atlas / HuBMAP, *3D Reference Organ Set for Male*, united male v1.10. CC BY 4.0. Built on the Visible
+Human Male of the U.S. National Library of Medicine.
+
+- Original GLB: https://cdn.humanatlas.io/digital-objects/ref-organ/united-male/v1.10/assets/3d-vh-m-united.glb
+- Reference library: https://humanatlas.io/3d-reference-library
+- License: https://creativecommons.org/licenses/by/4.0/
+
+Adaptations: only the bronchopulmonary segments are used (not the hilum), joined into the five lobes. Each lung is
+placed onto this body's own airway tree of the same lung with one uniform scale (0.96 right, 0.97 left) and a
+translation, so its shape is unchanged (`scripts/import-hra-male-lungs.mjs`).
+
+### Nerves of the limbs and trunk, facial and chewing muscles, thyroid gland: Z-Anatomy
+
+Z-Anatomy, *The libre 3D atlas of anatomy* (Gauthier Kervyn, Marcin Zielinski and contributors), CC BY-SA 4.0, itself
+derived from BodyParts3D.
+
+- Source: https://github.com/Z-Anatomy/Models-of-human-anatomy (Blender template `Z-Anatomy.zip`, commit bed2eb0)
+- License: https://creativecommons.org/licenses/by-sa/4.0/
+- Required credit: "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0" and
+  "BodyParts3D - The Database Center for Life Science"
+
+Taken: 188 nerves of the arms, legs and trunk wall (brachial plexus; axillary, musculocutaneous, median, ulnar and radial
+nerves and their branches; femoral, obturator, sciatic, tibial, fibular, saphenous, sural, pudendal, gluteal,
+genitofemoral, ilio-inguinal, iliohypogastric and intercostal nerves and their branches), 42 facial muscles and the
+scalp aponeurosis, 12 muscles of chewing (masseter, temporalis, medial and lateral pterygoid), and the thyroid gland.
+Not taken: everything Z-Anatomy lists under another licence (the inner ear, CC BY-NC-SA 4.0, and the kidney,
+CC BY-NC 4.0, both non-commercial; the cranial nerves, which include work from the University of Dundee), the eye
+muscles (BodyParts3D has its own), and the tongue muscles.
+
+Adaptations: curves converted to tubes with twice Z-Anatomy's base radius, close to the nerves' real width; one
+similarity transform from the 103 bones both bodies share (scale 1.003), then a smooth local correction from 721 points
+on those bones (σ 4 cm), which brings a bone left out of the fit to a median of 2.6 mm from its place in this body;
+simplified to the same 0.2% bound as the rest of the model; Arabic names added
+(`scripts/fit-z-anatomy.mjs`, `scripts/import-z-anatomy.mjs`, `scripts/terms-ar-added.json`).
+
+**These Z-Anatomy pieces, as adapted here, are licensed CC BY-SA 4.0** (ShareAlike): they may be copied and reused
+under the same licence. The rest of this model stays under its own licences above.

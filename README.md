@@ -164,11 +164,13 @@ Import the repository into Vercel as a Vite project; the included `vercel.json` 
 
 Application code is released under the [MIT License](LICENSE).
 
-**The anatomy data is not.** It is licensed **CC BY 4.0**, which requires that attribution travel with it. Full credits, source links, and a record of every adaptation are in [ATTRIBUTION.md](public/ATTRIBUTION.md), which ships with the site. In short:
+**The anatomy data is not.** It is licensed **CC BY 4.0**, which requires that attribution travel with it, except the pieces taken from Z-Anatomy, which are **CC BY-SA 4.0**. Full credits, source links, and a record of every adaptation are in [ATTRIBUTION.md](public/ATTRIBUTION.md), which ships with the site. In short:
 
 - **BodyParts3D**, © The Database Center for Life Science — the male body.
 - **Human Reference Atlas**, HuBMAP, by Kristen Browne and Heidi Schlehlein, built on the Visible Human Project of the U.S. National Library of Medicine — the female body.
 - **Andreassen et al. (2023)**, University of Denver — the female lower-limb muscles.
+- **Human Reference Atlas**, HuBMAP, 3D Reference Organ Set for Male (CC BY 4.0) — the lung lobes of the male body.
+- **Z-Anatomy**, The libre 3D atlas of anatomy (CC BY-SA 4.0) — the male body's nerves of the limbs and trunk, facial and chewing muscles, and thyroid gland.
 - **Wikidata** (CC0) — the Arabic anatomical vocabulary.
 
 Third-party dependencies retain their own licences.

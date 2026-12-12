@@ -3,7 +3,7 @@ import {EXPLANATIONS_AR} from './explanations-ar';
 import TERMS_AR from './terms-ar.json';
 import type {Language} from './i18n';
 
-export type SystemId = 'skeletal'|'muscular'|'arterial'|'venous'|'nervous'|'digestive'|'respiratory'|'urinary'|'reproductive'|'lymphatic'|'endocrine'|'integumentary'|'connective'|'sensory'|'cardiac'|'pregnancy'|'brain'|'borrowed'|'donor-muscle';
+export type SystemId = 'skeletal'|'muscular'|'arterial'|'venous'|'nervous'|'digestive'|'respiratory'|'urinary'|'reproductive'|'lymphatic'|'endocrine'|'integumentary'|'connective'|'sensory'|'cardiac'|'pregnancy'|'brain'|'borrowed'|'donor-muscle'|'peripheral';
 export type Sex = 'male'|'female';
 export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[] = [
  {id:'skeletal',name:'Skeleton',color:'#e2d9ba',description:'Bones form the supporting framework of the body, protect organs, and provide attachment points for muscles. Their internal tissue also stores minerals and produces blood cells.'},
@@ -12,6 +12,7 @@ export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[
  {id:'sensory',name:'Sensory organs',color:'#b0c8ce',description:'These structures contribute to special senses, including sight, hearing, and balance. Their specialized tissues detect stimuli and work with the nervous system to convey information.'},
  {id:'arterial',name:'Arteries',color:'#c05245',description:'The heart drives blood through the circulation. Arteries carry blood away from the heart to supply tissues or, in the pulmonary circuit, to the lungs.'},
  {id:'venous',name:'Veins',color:'#527c9f',description:'Veins return blood toward the heart. Superficial and deep networks collect blood from the tissues; the pulmonary veins bring oxygenated blood back from the lungs.'},
+ {id:'peripheral',name:'Nerves of the limbs and trunk',color:'#e0bf55',description:'The nerves of the arms, legs and trunk wall, such as the brachial plexus and the median, ulnar, radial, femoral and sciatic nerves. From Z-Anatomy (CC BY-SA 4.0), fitted onto this body.'},
  {id:'nervous',name:'Nervous system',color:'#d8b565',description:'The brain, spinal cord, and peripheral nerves carry and process signals. They support sensation, movement, coordination, and automatic regulation of body functions.'},
  {id:'brain',name:'Brain regions',color:'#b3a8c6',description:'The brain is subdivided here into individually selectable regions. Each one can be isolated on its own, while the spinal cord and the nerves outside the brain stay under the nervous system.'},
  {id:'respiratory',name:'Respiratory',color:'#b98991',description:'The airways conduct air to the lungs, where oxygen and carbon dioxide move between air and blood. Breathing depends on pressure changes produced by respiratory muscles.'},
@@ -26,7 +27,7 @@ export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[
  {id:'donor-muscle',name:'Leg muscles (donor)',color:'#a8776e',description:'The muscles of the hip, thigh, and lower leg, from a second woman: the Visible Human Female, segmented by Andreassen and colleagues. This reference body’s own source models almost no muscle, and these fill that gap. They are fitted to this body’s own hip bone, femur, patella, tibia, and fibula, but they are another person’s muscles and carry her build, not this one’s.'},
  {id:'connective',name:'Connective tissue',color:'#aec3bb',description:'Cartilage, ligaments, and other connective tissues support, connect, and separate structures. Their roles include stabilizing joints and distributing mechanical loads.'},
 ];
-export interface Part {id:string;name:string;conceptId:string;system:SystemId;chunk:number;positions:number;normals:number;indices:number;vertexCount:number;indexCount:number;bounds:[number[],number[]];packed?:{vertices:number;v:[number,number];n:[number,number];i:[number,number]}}
+export interface Part {id:string;name:string;conceptId:string;system:SystemId;chunk:number;positions:number;normals:number;indices:number;vertexCount:number;indexCount:number;bounds:[number[],number[]];packed?:{vertices:number;v:[number,number];n:[number,number];i:[number,number]};source?:string}
 export interface Concept {id:string;name:string;elements:string[]}
 export interface Atlas {version:string;format?:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:{url:string;bytes:number;gzip?:string;gzipBytes?:number;group?:number}[];triangles:number}
 /** Each reference body is a separate dataset with its own scope and credits. */
@@ -74,6 +75,7 @@ export const ORGAN_TINTS:{organ:RegExp;color:string}[] = [
  {organ:/^thymus$/,color:'#e0b9a4'},
  {organ:/^brain$/,color:'#d9b8b0'},
  {organ:/^tongue$/,color:'#c76b6b'},
+ {organ:/^thyroid gland$/,color:'#b5524a'},
 ];
 export interface SceneState {inspectorOpen?:boolean;explode:number;visible:SystemId[];selected:string[];highlighted?:string[];highlightedAreas?:{area:string;side:string}[];extra?:string[];tints?:Record<string,number>;isolate:boolean;view:View;rotate:boolean;reset:number}
 export const DEFAULT_VISIBLE:SystemId[] = ['cardiac','sensory','skeletal','muscular','arterial','venous','nervous','brain','respiratory','digestive','urinary','lymphatic','endocrine','reproductive','connective'];
