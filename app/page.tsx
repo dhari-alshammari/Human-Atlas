@@ -222,7 +222,31 @@ export default function Home() {
     return tints;
   }, [atlas, sex]);
   const noTints = useMemo(() => ({}) as Record<string, number>, []);
-  const tintsFor = (view: Layer) => (view === 'organs' || view === 'all' ? organTints : noTints);
+  const tintsFor = (view: Layer) => (view === 'organs' || view === 'all' ? withBrain : noTints);
+  // Owner's test 2026-12-15, the organs view:
+  // - the urethra hung alone below the bladder (in a man it runs through the penis, which shows only in «كل شي»);
+  // - the eye nerves and the deep parts of the brain (corpus callosum, putamen…) showed yellow, the nerves' colour.
+  // So in the organs view the urethra and the nerves are hidden (they show with the vessels and nerves, and in
+  // «كل شي»), and every other part of the nervous system takes the brain's colour.
+  const NERVE = /\b(?:nerve|nerves|ganglion|ganglia)\b/i;
+  const { hiddenInOrgans, withBrain } = useMemo(() => {
+    const hidden: string[] = [];
+    const tints = { ...organTints };
+    if (!atlas || sex !== 'male') return { hiddenInOrgans: hidden, withBrain: tints };
+    const brainTint = ORGAN_TINTS.findIndex(tint => tint.organ.test('brain')) + 1;
+    for (const part of atlas.parts) {
+      if (part.name === 'Urethra') hidden.push(part.id);
+      else if (part.system === 'nervous' && NERVE.test(part.name)) hidden.push(part.id);
+      else if (part.system === 'nervous' && !tints[part.id]) tints[part.id] = brainTint;
+    }
+    return { hiddenInOrgans: hidden, withBrain: tints };
+  }, [atlas, sex, organTints]);
+  const noHidden = useMemo(() => [] as string[], []);
+  // The liver's surface in this source is its eight «hepatovenous segments», filed as veins: in the vessels view they
+  // drew a big blue liver over the vessels, so there they are hidden; the liver's own veins and arteries stay.
+  const hiddenInVessels = useMemo(() => atlas && sex === 'male'
+    ? atlas.parts.filter(p => /^hepatovenous segment\b/i.test(p.name)).map(p => p.id) : [], [atlas, sex]);
+  const hiddenFor = (view: Layer) => (view === 'organs' ? hiddenInOrgans : view === 'vessels' ? hiddenInVessels : noHidden);
   const idsByName = useMemo(
     () => new Map(atlas?.parts.map(p => [p.name.toLowerCase(), p.id])),
     [atlas]
@@ -328,7 +352,7 @@ export default function Home() {
       // place; otherwise the muscles view when the place has a muscle, bone or tendon the patient can press (or a skin
       // area), then the organs, the bones, the vessels, and «كل شي» for anything else. Only what that view shows is
       // coloured (not the folds of the gut behind the belly wall).
-      const shows = (view: Layer, id: string) => LAYERS[sex][view].includes(parts.get(id)?.system as SystemId) || extraFor(view).has(id);
+      const shows = (view: Layer, id: string) => (LAYERS[sex][view].includes(parts.get(id)?.system as SystemId) || extraFor(view).has(id)) && !hiddenFor(view).includes(id);
       const candidates: Layer[] = [layer, 'muscles', 'organs', 'bones', 'vessels'];
       const nextLayer: Layer = (areas.length ? 'muscles' : null)
         ?? candidates.find(view => (view === layer ? ids.every(id => shows(view, id)) : ids.some(id => shows(view, id))) && ids.length > 0)
@@ -344,11 +368,11 @@ export default function Home() {
       const back = highlight.regions.length && highlight.regions.every(r => BACK.has(r.area)) ? true : ids.length
         ? ids.reduce((sum, id) => sum + zOf(id), 0) / ids.length < middle - .03
         : areas.every(r => BACK.has(r.area));
-      setState(current => ({ ...current, highlighted: ids, highlightedAreas: areas, visible: LAYERS[sex][nextLayer], extra: [...extraFor(nextLayer)], tints: tintsFor(nextLayer), view: back ? 'back' : 'front', reset: current.reset + 1 }));
+      setState(current => ({ ...current, highlighted: ids, highlightedAreas: areas, visible: LAYERS[sex][nextLayer], extra: [...extraFor(nextLayer)], hidden: hiddenFor(nextLayer), tints: tintsFor(nextLayer), view: back ? 'back' : 'front', reset: current.reset + 1 }));
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [atlas, parts, idsByName, layer, regions, sex, organExtras, organTints]);
+  }, [atlas, parts, idsByName, layer, regions, sex, organExtras, organTints, hiddenInOrgans, hiddenInVessels, withBrain]);
 
   // A tap colours a part and keeps the others (2026-11-20); a tap on a coloured part un-colours only that one. The
   // same for an area of the female model's skin.
@@ -368,7 +392,7 @@ export default function Home() {
     setLayer(next);
     // The organs' extra parts load only now. Changed 2026-11-20: the selected parts stay selected (and stay visible) in
     // the other view, so the patient can choose toes and then an organ.
-    setState(current => ({ ...current, visible: LAYERS[sex][next], extra: [...extraFor(next)], tints: tintsFor(next), reset: current.reset + 1 }));
+    setState(current => ({ ...current, visible: LAYERS[sex][next], extra: [...extraFor(next)], hidden: hiddenFor(next), tints: tintsFor(next), reset: current.reset + 1 }));
   };
   // Male or female: the other model loads; the selection and highlight start empty (their parts are different).
   const chooseSex = (next: Sex) => {

@@ -77,7 +77,7 @@ export const ORGAN_TINTS:{organ:RegExp;color:string}[] = [
  {organ:/^tongue$/,color:'#c76b6b'},
  {organ:/^thyroid gland$/,color:'#b5524a'},
 ];
-export interface SceneState {inspectorOpen?:boolean;explode:number;visible:SystemId[];selected:string[];highlighted?:string[];highlightedAreas?:{area:string;side:string}[];extra?:string[];tints?:Record<string,number>;isolate:boolean;view:View;rotate:boolean;reset:number}
+export interface SceneState {inspectorOpen?:boolean;explode:number;visible:SystemId[];selected:string[];highlighted?:string[];highlightedAreas?:{area:string;side:string}[];extra?:string[];hidden?:string[];tints?:Record<string,number>;isolate:boolean;view:View;rotate:boolean;reset:number}
 export const DEFAULT_VISIBLE:SystemId[] = ['cardiac','sensory','skeletal','muscular','arterial','venous','nervous','brain','respiratory','digestive','urinary','lymphatic','endocrine','reproductive','connective'];
 export const EXPLANATIONS:Record<string,string> = {
  'heart':'A muscular pump in the chest. Its right side sends blood to the lungs; its left side sends blood through the systemic circulation.',

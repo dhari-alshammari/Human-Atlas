@@ -58,7 +58,9 @@ export default function AnatomyScene({atlas,sex,state,onSelect,onProgress,onErro
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 stateUv = vec2((partIndex + 0.5) / stateWidth, 0.5); vec4 state = texture2D(partState, stateUv); transformed += state.xyz; partVisible = state.w; vec4 marks = texture2D(selectionState, stateUv); partSelected = marks.r; partHighlighted = marks.g; vSurface = surfaceMark; int tintIndex = int(marks.b * 255.0 + 0.5); vTinted = 0.0; vTint = vec3(0.0); for (int k = 0; k < '+TINT_SLOTS+'; k++) { if (k + 1 == tintIndex) { vTint = tintPalette[k]; vTinted = 1.0; } }');
     shader.fragmentShader='varying float partVisible; varying float partSelected; varying float partHighlighted; varying float vSurface; varying float vTinted; varying vec3 vTint;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif (partVisible < 0.5) discard;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif (vTinted > 0.5) diffuseColor.rgb = vTint; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.85, 0.78), partSelected * 0.75); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.29, 0.96), partHighlighted * 0.85); if (vSurface > 1.5) { diffuseColor.rgb = vec3(0.56, 0.29, 0.96); diffuseColor.a = max(diffuseColor.a, 0.62); } else if (vSurface > 0.5) { diffuseColor.rgb = vec3(0.3, 0.78, 0.7); diffuseColor.a = max(diffuseColor.a, 0.55); }');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif (vTinted > 0.5) diffuseColor.rgb = vTint; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.01, 0.42, 0.04), partSelected); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.29, 0.96), partHighlighted * 0.85); if (vSurface > 1.5) { diffuseColor.rgb = vec3(0.56, 0.29, 0.96); diffuseColor.a = max(diffuseColor.a, 0.62); } else if (vSurface > 0.5) { diffuseColor.rgb = vec3(0.01, 0.42, 0.04); diffuseColor.a = max(diffuseColor.a, 0.7); }');
+    // The patient's selection glows a little (2026-12-15): bright green, never confused with the blue of the veins.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.0, 0.2, 0.02) * max(partSelected, step(0.5, vSurface) * (1.0 - step(1.5, vSurface)));');
    };materials.push(m);return m;
   };
   const mats=new Map(SYSTEMS.map(s=>[s.id,materialFor(s.id)]));
@@ -231,12 +233,12 @@ export default function AnatomyScene({atlas,sex,state,onSelect,onProgress,onErro
    // any button then opens at once. They are kept by the browser (vercel.json), so a second visit is quick too.
    if(ready&&!preloading){preloading=true;setTimeout(()=>{const rest=atlas.chunks.map((_,ci)=>ci).filter(ci=>!requested.has(ci));rest.forEach(ci=>requested.add(ci));let cursor=0;
     Promise.all(Array.from({length:2},async()=>{while(cursor<rest.length&&!disposed){const ci=rest[cursor++];try{await loadChunk(ci);}catch{requested.delete(ci);}}})).catch(()=>{});},800);}
-   const changed=lastState?.visible!==s.visible||lastState?.extra!==s.extra||lastState?.tints!==s.tints||lastState?.selected!==s.selected||lastState?.highlighted!==s.highlighted||lastState?.isolate!==s.isolate;
+   const changed=lastState?.visible!==s.visible||lastState?.extra!==s.extra||lastState?.hidden!==s.hidden||lastState?.tints!==s.tints||lastState?.selected!==s.selected||lastState?.highlighted!==s.highlighted||lastState?.isolate!==s.isolate;
    const moving=Math.abs(amount-s.explode)>.0001;
    if(moving){amount=T.MathUtils.damp(amount,s.explode,8,dt);dirty=true;}
    if(changed||moving||lastExtent<0){
-    const visible=new Set(s.visible),selection=new Set(s.selected),marked=new Set(s.highlighted??[]),extra=new Set(s.extra??[]);
-    const visibleParts=atlas.parts.filter(p=>s.isolate?selection.has(p.id):visible.has(p.system)||extra.has(p.id)||selection.has(p.id)||marked.has(p.id));
+    const visible=new Set(s.visible),selection=new Set(s.selected),marked=new Set(s.highlighted??[]),extra=new Set(s.extra??[]),hidden=new Set(s.hidden??[]);
+    const visibleParts=atlas.parts.filter(p=>s.isolate?selection.has(p.id):((visible.has(p.system)||extra.has(p.id))&&!hidden.has(p.id))||selection.has(p.id)||marked.has(p.id));
     const nextLayoutKey=visibleParts.map(p=>p.id).join(',')+':'+camera.aspect.toFixed(3);
     if(nextLayoutKey!==layoutKey){const layout=createExplosionLayout(visibleParts,camera.aspect);packingWidth=layout.width;packingHeight=layout.height;atlas.parts.forEach((p,i)=>{const cell=layout.cells.get(p.id);offsets[i]=cell?new T.Vector3(cell.x,cell.y+.85,0):centers[i].clone();});layoutKey=nextLayoutKey;if(amount>.05&&!s.isolate)fit(s.view,Math.max(0,(amount-.3)/.7));}
 
@@ -244,7 +246,7 @@ export default function AnatomyScene({atlas,sex,state,onSelect,onProgress,onErro
      const c=centers[i],destination=offsets[i];let dx=0,dy=0,dz=0;
      if(amount<=.45){const t=amount/.45;const group=SYSTEMS.findIndex(sys=>sys.id===p.system);const angle=group/SYSTEMS.length*Math.PI*2;dx=Math.sin(angle)*t*.48;dy=(c.y-.85)*t*.28;dz=Math.cos(angle)*t*.48;}
      else {const t=(amount-.45)/.55,group=SYSTEMS.findIndex(sys=>sys.id===p.system),angle=group/SYSTEMS.length*Math.PI*2;dx=T.MathUtils.lerp(Math.sin(angle)*.48,destination.x-c.x,t);dy=T.MathUtils.lerp((c.y-.85)*.28,destination.y-c.y,t);dz=T.MathUtils.lerp(Math.cos(angle)*.48,-c.z,t);}
-     const selected=selection.has(p.id),highlighted=marked.has(p.id);data.set([dx,dy,dz,(s.isolate?selected:visible.has(p.system)||extra.has(p.id)||selected||highlighted)?1:0],i*4);selectedData[i*4]=selected?255:0;selectedData[i*4+1]=highlighted?255:0;selectedData[i*4+2]=s.tints?.[p.id]??0;
+     const selected=selection.has(p.id),highlighted=marked.has(p.id);data.set([dx,dy,dz,(s.isolate?selected:((visible.has(p.system)||extra.has(p.id))&&!hidden.has(p.id))||selected||highlighted)?1:0],i*4);selectedData[i*4]=selected?255:0;selectedData[i*4+1]=highlighted?255:0;selectedData[i*4+2]=s.tints?.[p.id]??0;
      markerPositions.set(data[i*4+3]>.5?[c.x+dx,c.y+dy,c.z+dz]:[10000,10000,10000],i*3);const mesh=pickers[i];if(mesh){mesh.position.set(dx,dy,dz);mesh.updateMatrix();mesh.updateMatrixWorld(true);}
     });partTexture.needsUpdate=true;selectionTexture.needsUpdate=true;markerGeometry.attributes.position.needsUpdate=true;lastState=s;lastExtent=amount;dirty=true;
    }
